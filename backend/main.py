@@ -6,11 +6,30 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 import yfinance as yf
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Query
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Query, HTTPException
+from pydantic import BaseModel, Field, model_validator
 from fastapi.staticfiles import StaticFiles
 from .store import Store, SOURCE
+from .strategy import Config, batch_indicators, simulate
 
 SYMBOLS = ["AAPL", "BTC-USD"]
+
+
+class BacktestRequest(BaseModel):
+    symbol: str = "AAPL"
+    through: int | None = Field(None, ge=0)
+    fast: int = Field(3, ge=1, le=199)
+    slow: int = Field(8, ge=2, le=200)
+    initial_cash: float = Field(10000, gt=0, le=1e9, allow_inf_nan=False)
+    quantity: float = Field(1, gt=0, le=1000000, allow_inf_nan=False)
+    fee: float = Field(1, ge=0, le=10000, allow_inf_nan=False)
+    slippage_bps: float = Field(5, ge=0, le=1000, allow_inf_nan=False)
+
+    @model_validator(mode="after")
+    def valid_strategy(self):
+        if self.symbol not in SYMBOLS or self.fast >= self.slow:
+            raise ValueError("Choose a supported symbol and fast < slow")
+        return self
 
 
 class Feed:
@@ -89,6 +108,7 @@ def create_app(db_path=None, live=True):
 
     app = FastAPI(title="Market Desk", lifespan=lifespan)
     app.state.store, app.state.feed = store, feed
+    simulation_cache = {}
 
     def snapshot(symbol, through=None):
         events = store.events(through)
@@ -97,25 +117,55 @@ def create_app(db_path=None, live=True):
         selected = [b for b in bars if b["symbol"] == symbol][-500:]
         symbol_events = [e for e in events if e["symbol"] == symbol]
         newest = max(symbol_events, key=lambda e:e["source_ms"], default=None)
+        cursor = events[-1]["receipt_id"] if events else 0
+        cache_key = (symbol, cursor)
+        if cache_key not in simulation_cache:
+            simulation_cache.clear()
+            simulation_cache[cache_key] = simulate(events, symbol)
+        simulation = simulation_cache[cache_key]
+        derived = batch_indicators([b for b in bars if b["symbol"] == symbol])[-500:]
         return {"type": "snapshot", "mode": "replay" if through is not None else "live",
                 "symbol": symbol, "source": SOURCE, "interval": 5, "candles": selected,
                 "feed": {**feed.status(), "enabled": live}, "stats": store.stats(), "server_ms": int(time.time()*1000),
                 "source_ms": newest["source_ms"] if newest else None,
                 "receipt_ms": symbol_events[-1]["receipt_ms"] if symbol_events else None,
                 "replay_clock_ms": replay_clock, "cursor": through,
+                "indicators": derived,
+                "simulation": {**{k:v for k,v in simulation.items() if k not in ("equity_curve", "decisions")},
+                               "orders": simulation["orders"][-20:], "fills": simulation["fills"][-20:],
+                               "signals": simulation["signals"][-20:], "order_count": len(simulation["orders"]),
+                               "fill_count": len(simulation["fills"])},
                 "recent": [{k:e[k] for k in ("receipt_id","revision_id","source_ms","receipt_ms","price","version","disposition")} for e in symbol_events[-6:][::-1]]}
 
     @app.get("/api/status")
-    def status():
+    async def status():
         return {"feed": feed.status(), "stats": store.stats(), "symbols": SYMBOLS}
 
     @app.get("/api/candles")
-    def candles(symbol: str = "AAPL", through: int | None = Query(None, ge=0)):
+    async def candles(symbol: str = "AAPL", through: int | None = Query(None, ge=0)):
         return snapshot(symbol, through)
 
     @app.get("/api/observations")
-    def observations(after: int = Query(0, ge=0), limit: int = Query(100, ge=1, le=1000)):
+    async def observations(after: int = Query(0, ge=0), limit: int = Query(100, ge=1, le=1000)):
         return [e for e in store.events() if e["receipt_id"] > after][:limit]
+
+    @app.post("/api/backtests")
+    async def run_backtest(request: BacktestRequest):
+        # Read/freeze one prefix. Never use materialized final bars for past decisions.
+        events = store.events(request.through)
+        config = Config(**request.model_dump(exclude={"symbol", "through"}))
+        return store.save_backtest(simulate(events, request.symbol, config))
+
+    @app.get("/api/backtests")
+    async def list_backtests():
+        return store.backtests()
+
+    @app.get("/api/backtests/{run_id}")
+    async def get_backtest(run_id: int):
+        result = store.backtest(run_id)
+        if result is None:
+            raise HTTPException(404, "Backtest run not found")
+        return result
 
     @app.websocket("/ws")
     async def socket(ws: WebSocket):

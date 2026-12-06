@@ -37,3 +37,26 @@ def test_rejects_cross_site_control_channel(tmp_path):
     with TestClient(app) as client:
         with pytest.raises(WebSocketDisconnect):
             with client.websocket_connect('/ws',headers={'origin':'https://example.com'}): pass
+
+
+def test_frozen_backtest_persists_and_does_not_consult_future_revisions(tmp_path):
+    path=tmp_path / 'market.db'
+    app=create_app(path,live=False)
+    with TestClient(app) as client:
+        for i,p in enumerate([10,9,8,9,10,11,10,9,8,9,10,11]):
+            app.state.store.ingest({'id':'AAPL','time':100000+i*5000,'price':p},100001+i*5000)
+        stats=app.state.store.stats()
+        result=client.post('/api/backtests',json={'fast':2,'slow':3,'fee':0,'slippage_bps':0}).json()
+        assert result['id']==1 and result['fills']
+        assert app.state.store.stats()==stats  # Runs never append/rewrite market receipts.
+        app.state.store.ingest({'id':'AAPL','time':100000,'price':999},200001)
+        assert client.get('/api/backtests/1').json()==result
+        repeated=client.post('/api/backtests',json={'through':12,'fast':2,'slow':3,'fee':0,'slippage_bps':0}).json()
+        assert repeated['orders']==result['orders'] and repeated['account']==result['account']
+        assert client.post('/api/backtests',json={'fast':8,'slow':3}).status_code==422
+        assert client.post('/api/backtests',json={'symbol':'FAKE'}).status_code==422
+        assert client.get('/api/backtests/999').status_code==404
+    restored=create_app(path,live=False)
+    with TestClient(restored) as client:
+        assert client.get('/api/backtests/1').json()==result
+        assert len(client.get('/api/backtests').json())==2

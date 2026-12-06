@@ -1,14 +1,21 @@
-# 45–55 second demonstration guide
+# Part 4.2 — 45-second demonstration
 
-1. 0–15s: Show Live feed, AAPL/BTC-USD, moving price/candles, corresponding volume,
-   source age and Yahoo status. Identify five-second candles and the provisional interval.
-2. 15–25s: Show the receipt journal changing and the persistent SQLite receipt/version counts.
-   Explain that source and receipt times are stored separately.
-3. 25–40s: Click Replay record. Point out the RECORDED REPLAY banner and advancing cursor;
-   explain that replay uses only the receipt prefix and retains revisions.
-4. 40–50s: Return to Live feed, then Test feed disconnect. Show unavailable status and
-   retained chart. Explain that duplicate receipts are recorded without double counting.
-5. Reconnect after recording. Record only the application window; exclude account information.
+Use the labeled actual recording for a reproducible run. Stop any existing server;
+load it into a separate empty database as described in README, then start offline.
+Never describe this recording as live data.
 
-The required video must last 30–60 seconds and be accessible to the instructor.
-Do not claim synthetic tests or recorded playback establish live Yahoo connectivity.
+1. 0–6s: Show Part 4.2 dashboard and the explicit unavailable/disabled live provider.
+2. 6–10s: Show candles, corresponding observed volume, SMA 3/8 and crossover arrows.
+3. 10–20s: Click Replay record. Show prefix progress, current-bar provisional values
+   and that the account consumes only the available prefix.
+4. 20–30s: Return to Stored view and Run historical backtest. Show frozen cursor,
+   assumptions, cash, position, realized/unrealized P&L and return.
+5. 30–40s: Show the equity curve and filled/rejected orders, with later execution
+   receipt IDs and explicit fees. Identify the sample loss rather than hiding it.
+6. 40–45s: Open frozen decisions. Explain that completed-bar decisions freeze as known
+   then, and orders wait for later eligible quotes; reference `simulate` and tests.
+
+The checked-in `docs/evidence/demo-4.2.mp4` follows these shots using actual browser
+captures sampled once per second, with captions and no narration. A separate live
+Yahoo/source-disconnect recheck is documented in the evidence log. Part 4.1's original
+video remains available as `docs/evidence/demo.mp4`.

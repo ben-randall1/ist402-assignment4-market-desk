@@ -69,8 +69,103 @@ shows disconnected, retains the last chart, and reconnects every two seconds.
 
 Bind to 127.0.0.1 and use a single worker. The local WebSocket checks browser Origins.
 No provider credentials are used. Revisions and runtime databases contain market quotes,
-not account/order data. No real or simulated trading is implemented in Part 4.1.
+not account/order data. Part 4.1 had no trading; Part 4.2 adds only the paper simulation described below.
 
 References: [yfinance streaming API](https://ranaroussi.github.io/yfinance/reference/yfinance.websocket.html),
 [FastAPI WebSockets](https://fastapi.tiangolo.com/advanced/websockets/),
 [Lightweight Charts API](https://tradingview.github.io/lightweight-charts/docs).
+
+
+## Part 4.2 — indicator and decision contract
+
+`backend/strategy.py` contains an independent batch slice/sum SMA calculation for the
+corrected market chart and an incremental rolling-sum `Indicators` for simulation.
+SMA(N) is the arithmetic mean of the last N observed closes, with no value until N
+closes exist. Defaults are 3/8 five-second bars. Missing intervals are not filled, so
+these windows count observed bars rather than guaranteeing 15/40 seconds of coverage.
+A side changes only when the short average moves strictly to the other side of the
+long average; equality (relative tolerance 1e-12) retains the previous strict side.
+The first valid pair sets the initial side without generating an order.
+
+The corrected chart includes provisional current-bar averages/crossovers, labeled with
+`?`; those values cannot trade. Recomputing chart indicators after an old revision is
+intentional. It can differ from the frozen decision history, which is separately visible.
+
+`simulate` processes immutable receipts in ID order. Its knowledge clock is the maximum
+receipt timestamp seen so far (timestamps themselves remain unchanged). A distinct
+revision updates an unconsumed bucket; duplicate receipts cannot roll it back. On each
+receipt, buckets whose source-time end is <= that clock become eligible, are consumed
+in source-time order, and their close/SMAs/decision receipt are frozen. Later arrivals
+for a consumed or older bar cannot change past decisions. Completion is evaluated at
+receipt boundaries; the final unfinished bar is not force-completed using today's time.
+There is no heartbeat-induced final trade and no historical final-bar hindsight.
+
+Orders produced on receipt N wait for a later first-seen quote with source timestamp
+>= the decision clock. Execution is processed before new decisions on that later
+receipt. Duplicates, revisions and delayed pre-decision prices cannot fill an order.
+A newer crossover cancels an unfilled pending order. This deliberately avoids the usual
+but invalid shortcut of filling at an already observed next-bar open. It is still a
+quote-price execution assumption; Yahoo quotes do not establish tradeable liquidity.
+
+The journal account is a deterministic retrospective fold from the beginning of the
+selected receipt prefix, with defaults $10,000, one AAPL share or 0.01 BTC, $1 fee per
+fill and 5 bps slippage. It extends as receipts arrive, and rewinds with replay. It is
+not a live-submitted order log. Simulation snapshots are cached by symbol and end
+receipt; no wall-clock advancement can insert a trade between receipts.
+
+## Accounting and backtests
+
+An upward crossover requests one fixed-size long position; a downward crossover closes
+the whole position. Already-long buys and flat sells are rejected. No partial fills,
+shorts, leverage, borrowing, or pyramiding are modeled. Insufficient cash including
+costs rejects the order. Fill price = quote * (1 + slippage_bps/10000) for buys and
+quote * (1 - slippage_bps/10000) for sells. Each actual fill pays the configured fee.
+
+Buy cost basis = quantity * fill price + entry fee; cash decreases by that basis.
+Sell proceeds = quantity * fill price - exit fee; realized P&L = proceeds - basis.
+Unrealized P&L = position * latest forward-source mark - remaining basis. Equity =
+cash + marked position; total P&L = equity - initial cash = realized + unrealized P&L.
+The mark follows first-seen quotes with nondecreasing source time, never an old late
+revision. Unrealized P&L includes entry fees but no hypothetical exit fee. Internals use
+Decimal; API values round to eight decimal places and the UI displays dollars to cents and SMA readouts to six decimals.
+There is no forced terminal liquidation. Return is total P&L / initial cash. Maximum
+drawdown is the largest peak-to-trough equity decline sampled at selected-symbol receipts.
+
+`POST /api/backtests` validates symbol, 1 <= fast < slow <= 200, cash, quantity, fees,
+slippage, and optional nonnegative `through` cursor. It reads one receipt prefix and
+uses the same event engine, never final materialized candles. A saved run pins engine
+version, parameters, end receipt, decisions, orders, fills, equity curve and metrics.
+`GET /api/backtests` lists the latest 20 runs; `GET /api/backtests/{id}` returns the
+complete stored result. The UI sends its displayed cursor, including during replay.
+New receipts or revisions cannot modify a saved run. Saving a run never appends market
+receipts. The regular HTTP/database handlers and ingest execute serially in one event
+loop to avoid concurrent transactions on the single SQLite connection.
+
+Added SQLite table (automatic, additive migration; all 4.1 tables preserved):
+
+| Table | Fields | Purpose |
+| --- | --- | --- |
+| backtest_runs | id PK, created_ms, symbol, through_receipt, result_json | Append-only frozen historical evaluations, including full order/fill/decision/equity histories |
+
+Only backtest results are materialized as account artifacts. The changing journal
+account is reconstructed from immutable receipts after restart; it does not silently
+rewrite any stored execution. This has coursework-scale memory/throughput limits.
+
+## Verification references and interpretation
+
+- [TradingView Moving Averages](https://www.tradingview.com/support/solutions/43000502589-moving-averages/):
+  unweighted close-price SMA and short/long crossover definition. Its published SMA(3)
+  example for closes 5,6,7,8,9 produces 6,7,8; the test uses that exact numeric example.
+- [pandas window reference](https://pandas.pydata.org/docs/reference/window.html):
+  independent `Series.rolling(N,min_periods=N).mean()` oracle across four window pairs.
+  Batch/incremental values agree to 1e-8; crossover directions are checked independently,
+  including equality, warmup and provisional bars.
+- [Playwright web-server setup](https://playwright.dev/docs/test-webserver): a disposable
+  offline server isolates repeatable browser tests from the user's runtime database.
+
+Backtests establish the outcome of this receipt sample under explicit assumptions.
+They do not recover missing trades, prove price executability, or establish future
+profitability. AAPL/BTC selection has universe/survivorship limitations; window/cost
+choices can overfit. No out-of-sample validation, slippage calibration, liquidity model,
+dividends, splits, interest, taxes or market impact is claimed. Historical timestamps
+and sample length remain visible; no synthetic prices replace missing history.

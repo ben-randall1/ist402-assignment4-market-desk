@@ -90,3 +90,89 @@ No credentials or private Canvas content are included in the repository.
 - The direct public MP4 URL returned HTTP 200. After a backend restart, the browser
   displayed stored historical bars plus new live Yahoo observations and 839 receipts
   at the verification checkpoint. This supports persistence across a real process restart.
+
+## Part 4.2 — November 19, 2026
+
+### Intended change and scope
+
+- User instruction: “complete 4.2 … reference back to 4.1 as necessary.” Read the
+  authenticated requirements and cumulative overview, without storing course pages
+  or private course content in Git. Kept the Vue/FastAPI/SQLite architecture and
+  original append-only market tables. Added no AI decision service or audio.
+- Resulting implementation: `backend/strategy.py`, additive `backtest_runs` table and
+  API, `StrategyPanel.vue`, SMA lines/markers in `App.vue`, Python/reference tests,
+  Chromium tests and push/PR CI. Archived the prior report as `docs/report-4.1.md`.
+
+### Calculations, accounting, and historical knowledge
+
+- Decision: corrected chart indicators can be provisional; strategy bars freeze as
+  known at eligible receipts. Pending orders need a later first-seen quote whose
+  source time is >= decision clock. No same-receipt or hindsight next-open execution.
+  `simulate` records decision/execution receipt IDs and excluded late observations.
+- Verification: [25 passing Python checks](evidence/tests-4.2.txt). Synthetic fixtures
+  cover storage, API, warmup/equality, reference SMA, batch/incremental agreement,
+  accounting, prefix invariance, provisional bars and late data. These checks do not
+  establish live-provider availability. TradingView's numeric SMA example and pandas
+  rolling means are independent references; four window pairs agree within 1e-8.
+- Known cash example: $1,000, quantity 2, $1/fill, 100 bps; buy quote 100 -> fill 101,
+  cash 797/basis 203; mark 110 -> equity 1,017/unrealized 17; sell quote 110 -> fill
+  108.90, net realized 13.80, final cash/equity 1,013.80 and fees 2.
+- Actual **recorded** data: the same 200 original Yahoo receipts from November 12,
+  not newly generated or live data. [Result and input SHA-256](evidence/backtest-4.2.json):
+  33 decision bars, 5 orders, 4 fills, 2 round trips, $9,995.30906 final equity,
+  −$4.69094 P&L with $4 fees and 5 bps slippage. Zero-cost comparison yields +$0.02.
+  Decision: show the loss and costs; do not tune parameters to manufacture a gain.
+  Uncertainty: this short quote sample cannot establish profitable future behavior.
+
+### Failed/revised implementation and verification attempts
+
+- A broad edit intended to keep database handlers on the single event loop also
+  changed `Feed.status` to async. The API test failed with
+  `TypeError: 'coroutine' object is not a mapping`; browser snapshots also failed.
+  Inspection found the unintended helper edit. Restored that helper to synchronous;
+  retained async HTTP handlers. The final Python/build/browser checks passed.
+  Relevant generated code: `backend/main.py:Feed.status` and `snapshot`.
+- Initial late-revision test incorrectly expected no additional completed bar after
+  time advanced on a later receipt. Earlier decisions were correctly unchanged;
+  the final previously unfinished bar had legitimately become eligible. Revised the
+  assertion to preserve the old prefix while allowing that later close.
+- Dependency downloads initially failed under restricted DNS; official npm/Playwright
+  downloads succeeded with network access. Browser-server startup initially failed
+  because the Python path contained a space; shell quoting corrected the harness.
+  Localhost binding also required the execution environment's network permission.
+- An initial browser assertion compared rendered `innerText` to `textContent` and
+  failed only on layout newlines. The account numbers were identical. Changed it to
+  compare `textContent` consistently; retained the reload/persistence check.
+- Visual inspection found near-equal SMA values rounded identically at two decimals.
+  Revised indicator readouts to six decimals. This changes presentation, not signals.
+  Final captures and builds include the correction. The video caption identifies
+  `backend/strategy.py:simulate` and the completed-bar/later-quote design decision.
+
+### Browser, live-provider, and video evidence
+
+- [Two Chromium tests passed](evidence/browser-tests-4.2.txt) against the built Vue app
+  and an isolated SQLite database seeded with the labeled recording. They cover
+  chart/SMA display, source unavailable, replay progress, account/trade display,
+  persisted backtest reload, invalid parameters, instrument switching, JavaScript
+  errors and a 390px viewport without page overflow. [Production build](evidence/build-4.2.txt)
+  passed. These are offline integration checks, not live-provider observations.
+- Manual running-browser inspection confirmed candles, volume, two SMA lines and
+  crossover arrows, source age/unavailable labels, replay and account/equity/decision
+  history: [dashboard](evidence/dashboard-4.2.jpg), [backtest](evidence/backtest-dashboard-4.2.jpg),
+  [replay](evidence/replay-4.2.jpg), [account viewport](evidence/account-results-4.2.jpg).
+- Separate **actual live** recheck: Yahoo delivered new data on November 19. All 2,966
+  pre-existing receipts were retained; at the [checkpoint](evidence/live-check-4.2.json),
+  60 new revisions/receipts (50 AAPL, 10 BTC) brought the count to 3,026. SQLite integrity
+  was `ok`. [Live browser](evidence/live-4.2.jpg) showed new source times and data age.
+  A [deliberate disconnect](evidence/unavailable-4.2.jpg) retained chart and records;
+  reconnect was exercised. This is not evidence of a natural Yahoo outage.
+- [45-second video](evidence/demo-4.2.mp4): actual browser screenshots sampled at one
+  frame per second in selected shots; repeated to 10 fps with captions below the
+  footage. [Verified metadata](evidence/video-4.2.txt): H.264, 1280×832, 45.00 seconds,
+  no audio. Captures show labeled recording/source-unavailable (0–6s), candles/volume
+  and SMA crossovers (6–10s), advancing recorded replay (10–20s), frozen backtest and
+  account (20–30s), equity/fills (30–40s), frozen decision history/design caption
+  (40–45s). Selected beginning/end shots were recaptured after the precision change;
+  this is an edited demonstration, not an uninterrupted desktop recording.
+- Publication, clean-checkout, public-video access and Actions results are appended
+  after verification. Canvas upload is a separate final submission action.

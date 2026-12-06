@@ -1,0 +1,15 @@
+{
+  "baseline_receipts_before_live_verification": 2966,
+  "integrity_check": "ok",
+  "receipts_at_checkpoint": 3026,
+  "old_receipts_retained": 2966,
+  "new_source_range_ms": [
+    1795118326000,
+    1795118382000
+  ],
+  "new_symbol_counts": {
+    "AAPL": 50,
+    "BTC-USD": 10
+  },
+  "observation": "Actual Yahoo connection verified in the browser on November 19, 2026; deliberate disconnect demonstrated and reconnected. Separate offline sample used for demo video."
+}

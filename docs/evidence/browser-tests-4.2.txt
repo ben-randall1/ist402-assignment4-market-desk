@@ -1,0 +1,27 @@
+
+> market-desk@1.0.0 test:browser
+> playwright test
+
+[WebServer] INFO:     Started server process [96622]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+
+Running 2 tests using 1 worker
+
+(node:96624) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] INFO:     127.0.0.1:56470 - "WebSocket /ws" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:56471 - "WebSocket /ws" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:56474 - "WebSocket /ws" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:56476 - "WebSocket /ws" [accepted]
+[WebServer] INFO:     connection open
+  ✓  1 tests/workstation.spec.js:3:1 › recorded chart, unavailable source, receipt replay, and persistent backtest (2.0s)
+[WebServer] INFO:     127.0.0.1:56479 - "WebSocket /ws" [accepted]
+[WebServer] INFO:     connection open
+  ✓  2 tests/workstation.spec.js:31:1 › validation, instrument switching, and narrow-screen layout (633ms)
+
+  2 passed (4.2s)

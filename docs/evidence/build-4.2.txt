@@ -1,0 +1,13 @@
+
+> market-desk@1.0.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 17 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.42 kB │ gzip:  0.30 kB
+dist/assets/index-CMZKsuUs.css   11.42 kB │ gzip:  3.28 kB
+dist/assets/index-Dhw9-ptE.js   276.56 kB │ gzip: 95.08 kB
+✓ built in 683ms

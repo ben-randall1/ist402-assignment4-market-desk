@@ -84,6 +84,9 @@ class Store:
           interval_s INTEGER NOT NULL, version INTEGER NOT NULL, complete INTEGER NOT NULL,
           recorded_ms INTEGER NOT NULL, candle_json TEXT NOT NULL,
           UNIQUE(symbol,start_s,interval_s,version));
+        CREATE TABLE IF NOT EXISTS backtest_runs (
+          id INTEGER PRIMARY KEY, created_ms INTEGER NOT NULL, symbol TEXT NOT NULL,
+          through_receipt INTEGER NOT NULL, result_json TEXT NOT NULL);
         """)
         self.db.commit()
 
@@ -135,3 +138,19 @@ class Store:
                 "receipts": self.db.execute("SELECT COUNT(*) FROM receipts").fetchone()[0],
                 "duplicates": self.db.execute("SELECT COUNT(*) FROM receipts WHERE disposition='duplicate'").fetchone()[0],
                 "candle_versions": self.db.execute("SELECT COUNT(*) FROM candle_versions").fetchone()[0]}
+
+    def save_backtest(self, result):
+        created = int(time.time()*1000)
+        with self.db:
+            cursor = self.db.execute(
+                "INSERT INTO backtest_runs(created_ms,symbol,through_receipt,result_json) VALUES(?,?,?,?)",
+                (created, result["symbol"], result["through"], json.dumps(result)))
+        return {"id": cursor.lastrowid, "created_ms": created, **result}
+
+    def backtests(self):
+        return [dict(r) for r in self.db.execute(
+            "SELECT id,created_ms,symbol,through_receipt FROM backtest_runs ORDER BY id DESC LIMIT 20")]
+
+    def backtest(self, run_id):
+        row = self.db.execute("SELECT * FROM backtest_runs WHERE id=?", (run_id,)).fetchone()
+        return {"id": row["id"], "created_ms": row["created_ms"], **json.loads(row["result_json"])} if row else None

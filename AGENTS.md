@@ -3,7 +3,12 @@
 Build this cumulative IST 402 assignment as a local Vue / FastAPI / SQLite application.
 Part 4.1 covers Yahoo live data, candles and corresponding volume, persistence, replay,
 and observable failure behavior. Do not represent fixtures or recordings as live data.
-Do not add trading, AI providers, or audio before the relevant assignment part.
+Part 4.2 adds two SMAs/crossovers, paper accounting, and receipt-time historical
+backtests. All trading must stay simulated. Do not add AI providers or audio before 4.3.
+Freeze completed-bar decisions as known then; late chart corrections must not rewrite
+past simulation decisions or fills. Never execute a signal on the same receipt or at an
+already known historical open. Keep independent SMA references and accounting examples.
+Keep Playwright browser tests and run them in GitHub Actions on pushes.
 
 Preserve the receipt journal and all distinct observation revisions. Never silently
 overwrite source or receipt timestamps. Keep source-time sorting separate from receipt-order
