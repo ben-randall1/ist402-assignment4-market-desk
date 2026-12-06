@@ -68,8 +68,7 @@ pending callbacks, and shows a labeled demonstration outage. Browser socket fail
 shows disconnected, retains the last chart, and reconnects every two seconds.
 
 Bind to 127.0.0.1 and use a single worker. The local WebSocket checks browser Origins.
-No provider credentials are used. Revisions and runtime databases contain market quotes,
-not account/order data. Part 4.1 had no trading; Part 4.2 adds only the paper simulation described below.
+Yahoo needs no provider credentials. Part 4.1 had no trading; Part 4.2 added paper simulation. Part 4.3 uses an optional server-side OpenAI key and stores AI decision/account artifacts in the additive table described below.
 
 References: [yfinance streaming API](https://ranaroussi.github.io/yfinance/reference/yfinance.websocket.html),
 [FastAPI WebSockets](https://fastapi.tiangolo.com/advanced/websockets/),
@@ -169,3 +168,96 @@ profitability. AAPL/BTC selection has universe/survivorship limitations; window/
 choices can overfit. No out-of-sample validation, slippage calibration, liquidity model,
 dividends, splits, interest, taxes or market impact is claimed. Historical timestamps
 and sample length remain visible; no synthetic prices replace missing history.
+
+
+## Part 4.3 — model boundary and forward paper automation
+
+`backend/ai.py:OpenAIProvider` uses HTTPX with a 25-second timeout and a fixed OpenAI
+origin. Responses requests carry `store:false`, a 700-token output cap and no tools.
+Decision output is a strict JSON schema: exactly `action` (buy/sell/hold) and a nonblank
+explanation (1–1200 characters). Pydantic independently validates the returned JSON.
+Refusal, incomplete output, invalid JSON/schema, timeout and HTTP/auth/rate-limit errors
+fail closed and appear in the decision journal. No mock provider is enabled in the app.
+Tests inject providers or HTTPX transports explicitly.
+
+The frozen context contains instrument/mode/cursor, wall-clock age, provider status,
+eight receipt observations with original timestamps, twenty chart bars with completion
+flags, twelve frozen completed-bar decisions, journal account and recent fills, and the
+separate current AI account/recent orders. Chart bars may include provisional data;
+only the last frozen completed-bar signal can authorize the bot. During replay the
+journal context is historical, while the AI session account is explicitly current.
+The context never includes keys, personal financial records or other workspace files.
+
+`AIDesk` runs one server task and serializes decisions using an asyncio lock. Arming
+requires the selected source and receipt to be 0–20 seconds old, a live feed, and a key.
+It pins the current cursor/bar and never trades pre-arming history. New receipts first
+update the mark and eligible pending executions; newer completed crossovers cancel an
+older pending order. The bot evaluates the latest newly completed bar only; it does not
+catch up missed historical signals when several bars arrive together. No new data means
+no model request. Each completed bar is attempted once; an unavailable provider does not
+cause a stale decision retry. The AI may only confirm that bar's crossover or hold.
+
+After awaiting the model, the server rechecks the current frozen decision, live freshness,
+arming state and position. Hold, disagreement, missing crossover, stale/superseded context,
+flat sells and already-long buys skip. An accepted order records both the original decision
+prefix and a **response-time receipt barrier** covering all data received during the call.
+It cannot execute until a first-seen observation has a greater receipt ID, source timestamp
+at or after the response/receipt knowledge clock, and receipt timestamp at or after that
+clock. Duplicates, revisions, delayed quotes and all already known opens cannot fill it.
+Orders expire after 30 seconds, cancel on stale source/stop/restart/new crossover, and use
+the independently tested 4.2 `Account` fee/slippage/cash checks at execution.
+
+AI account defaults: $10,000, quantity 1 AAPL / 0.01 BTC, $1/fill and 5 bps. Cash, position,
+basis, realized/unrealized P&L, equity and fees are shown separately from retrospective SMA
+accounting. Orders include check/response barrier, execution receipt/source/receipt time,
+price, fee, rejection/cancellation reason and resulting account. No brokerage endpoint exists.
+
+| Additive table | Fields | Contract |
+| --- | --- | --- |
+| ai_events | id PK, created_ms, symbol, kind, payload_json | Append-only `decision` inputs/responses/check results and `state` projections of control/account/order transitions |
+
+All earlier market receipts, distinct revisions, candle versions and saved backtests are
+preserved. Updating a pending order changes the in-memory projection, then appends a new
+state event; prior states and decisions remain available in SQLite. On restart the latest
+projection restores balances/orders, then a stopped/cancelled projection is appended.
+Automation never silently resumes. The UI shows twelve recent decision entries and twenty
+recent orders; the database keeps the complete event history. The UI's mode/instrument
+switch changes its view, not server arming. An explicit Stop is required to disarm.
+This is a single-user, single-worker localhost application, without retention or large-scale
+journal guarantees. The 4.2 reference SMA and accounting examples remain unchanged.
+
+## Read-only interaction and live audio
+
+`/api/ai/chat` sends a user question plus the frozen context; no trading tools or automatic
+execution path are attached. Each request is independent and labeled with prefix/mode/model.
+`/api/ai/vision` additionally receives the actual rendered chart PNG, not a fabricated image
+or text-only bar summary. The server verifies PNG format, a 2 MB-scale encoded size cap and
+four-million-pixel limit, then returns its SHA-256 with the answer. The browser previews the
+image; exact numeric decisions still use frozen indicators rather than image interpretation.
+Chat/vision replies use Vue's escaped text rendering. Previous replies are local UI state.
+
+`/api/ai/audio` accepts SDP and a pinned prefix; it posts multipart `sdp` and `session` to
+OpenAI `/v1/realtime/calls` with a server-side key. Session instructions include that context,
+read-only scope and simulation/uncertainty disclosure; no tools are provided. The browser
+uses `getUserMedia`, RTCPeerConnection microphone and remote audio tracks, and a data channel
+for transcript/error events. Voice activity detection supports spoken turns. This is a
+native real-time speech API integration, not a transcription-plus-TTS substitute. Context
+is explicitly frozen at session start. There is a 30-second connection timeout, request
+abort, visible error/connection state, and cleanup of tracks, data channel, peer and audio.
+Delayed microphone permission results are also cleaned after cancellation. Audio is never
+recorded to disk by the application. No key means a visible failure before microphone use.
+
+POST controls reject cross-site Origins, require JSON, and cap the streamed body before
+parsing. Trusted hosts and localhost binding reduce unintended browser access. These are
+local development boundaries, not public-deployment authentication. Never expose this
+server publicly with its provider key. `.env` and runtime SQLite are ignored; `.env.example`
+contains empty settings only. No AI endpoint receives private course material.
+
+Official implementation references (checked December 5, 2026):
+[Responses](https://developers.openai.com/api/reference/resources/responses/methods/create),
+[structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=responses),
+[image inputs](https://developers.openai.com/api/docs/guides/images-vision?api-mode=responses),
+[GPT-4.1 mini](https://developers.openai.com/api/docs/models/gpt-4.1-mini), and
+[Realtime WebRTC](https://developers.openai.com/api/docs/guides/voice-webrtc).
+Provider documentation informed the request shapes; live compatibility remains unverified
+without credentials. Passing mocked tests does not establish live model/audio availability.

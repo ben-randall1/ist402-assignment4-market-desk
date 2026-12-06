@@ -39,3 +39,36 @@ The student should trace `simulate` from a receipt through bar closure, SMA sign
 later eligible quote, order rejection/fill and cash/P&L, and explain why chart corrections
 can differ from immutable decision history. See `docs/evidence.md` for actual checks and
 revisions, including failures; not all attempts succeeded on their first run.
+
+## Part 4.3 — December 5, 2026
+
+The student instructed Codex to complete and submit Part 4.3, then chose: “Implement it
+and report live verification as unavailable” when asked about provider access. No key was
+provided, no live model/audio call was represented as verified, and no student microphone
+recording was made. The course requirements were read in the authenticated browser but
+private course content was not copied into the repository.
+
+Codex generated `backend/ai.py`, AI API and local-origin boundaries in `backend/main.py`,
+`AIPanel.vue`, rendered-chart PNG capture, optional environment configuration, synthetic
+provider/bot tests, expanded Chromium tests, documentation and selected demonstration
+captures. Official OpenAI Responses, structured-output, vision and Realtime WebRTC docs
+informed the adapters. No OpenAI SDK dependency was needed; HTTPX was already installed.
+Terminal tools ran tests/builds; browser tools inspected the running production frontend.
+Pillow/FFmpeg assembled actual browser screenshots with explanatory captions into an
+edited demonstration. The evidence log describes failures and revisions, including a
+Vue watcher that incorrectly cleared state on every WebSocket update before it was fixed.
+
+The coding environment identifies the agent as Codex based on GPT-6; no more specific
+serving model ID is exposed. No subagents, external coding agents or coding-model switches
+were used. Application model defaults are OpenAI `gpt-4.1-mini` (text/vision) and
+`gpt-realtime-2.1` (live speech), configurable on the server. These are implementation
+choices, not claims that those models were contacted during verification. Test responses,
+HTTP transports, microphone streams and peer connections were explicitly mocked where
+noted. They are not live-provider evidence. Prior live Yahoo evidence remains historical.
+
+Student review and ownership remain necessary. The student should explain the response-time
+receipt barrier in `AIDesk.decide`, future-quote execution in `tick`, independent SMA/account
+references, why AI and retrospective accounts differ, how chart PNG reaches the vision API,
+and how microphone tracks are released on failure/Stop. This disclosure does not claim
+that the student has already personally reviewed the generated implementation or practiced
+the separate in-class presentation.

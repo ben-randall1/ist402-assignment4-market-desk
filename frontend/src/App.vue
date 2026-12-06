@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { createChart, CandlestickSeries, HistogramSeries, LineSeries, createSeriesMarkers } from 'lightweight-charts'
 import StrategyPanel from './StrategyPanel.vue'
+import AIPanel from './AIPanel.vue'
 const packet=ref(null), connected=ref(false), selected=ref('AAPL'), clock=ref(Date.now()), chartEl=ref(null), error=ref('')
 let ws, chart, price, volume, fastLine, slowLine, markers, retry, timer, observer, disposed=false, lastKey='', priorBars=0
 const bars=computed(()=>packet.value?.candles||[])
@@ -14,6 +15,15 @@ const age=computed(()=>packet.value?.source_ms == null?'Awaiting source':`${Math
 const stamp=ms=>ms?new Date(ms).toISOString().slice(11,23)+' UTC':'—'
 function command(action,extra={}) { if(ws?.readyState===1) ws.send(JSON.stringify({action,...extra})) }
 function choose() {lastKey='';packet.value=null;render();command('select',{symbol:selected.value})}
+function captureChart(){
+  const source=chart.takeScreenshot(), canvas=document.createElement('canvas')
+  canvas.width=source.width;canvas.height=source.height+76
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#151d19';ctx.fillRect(0,0,canvas.width,canvas.height)
+  ctx.fillStyle='#e7eee6';ctx.font='14px monospace'
+  ctx.fillText(`${selected.value} · ${mode.value==='replay'?'RECORDED REPLAY':packet.value?.feed?.enabled?'LIVE VIEW (check age)':'STORED RECORDING'} · SMA 3 / 8 · 5s`,14,24)
+  ctx.font='11px monospace';ctx.fillText(`Through receipt ${packet.value?.simulation?.through} · source ${packet.value?.source_ms?new Date(packet.value.source_ms).toISOString():'none'}`,14,48)
+  ctx.drawImage(source,0,76);return canvas.toDataURL('image/png')
+}
 function render() {
   if(!chart)return
   const key=JSON.stringify(bars.value)
@@ -56,10 +66,10 @@ onBeforeUnmount(()=>{disposed=true;clearTimeout(retry);clearInterval(timer);ws?.
 
 <template>
   <div class="workspace">
-    <header><a class="brand" href="/" aria-label="Market Desk home"><span class="mark">m<span>↗</span></span> MARKET DESK</a><div class="course">IST 402 <span>/</span> WORKSTATION 02</div><span class="local"><i></i> LOCAL SESSION</span></header>
+    <header><a class="brand" href="/" aria-label="Market Desk home"><span class="mark">m<span>↗</span></span> MARKET DESK</a><div class="course">IST 402 <span>/</span> WORKSTATION 03</div><span class="local"><i></i> LOCAL SESSION</span></header>
     <main>
       <div class="eyebrow">OBSERVE. INTERPRET. EVALUATE.</div>
-      <div class="heading"><div><h1>A clear view of the market.</h1><p>Live observations, traceable signals, simulated outcomes.</p></div><div class="session-label">PART 4.2 <span>Indicators, simulation & backtesting</span></div></div>
+      <div class="heading"><div><h1>A clear view of the market.</h1><p>Live observations, checked AI, simulated outcomes.</p></div><div class="session-label">PART 4.3 <span>AI decisions, vision & live speech</span></div></div>
       <section class="toolbar" aria-label="Chart controls">
         <div class="instrument"><label for="symbol">INSTRUMENT</label><select id="symbol" v-model="selected" @change="choose"><option>AAPL</option><option>BTC-USD</option></select><span>{{ selected==='AAPL'?'Apple Inc. · NASDAQ':'Bitcoin / US Dollar' }}</span></div>
         <div class="interval">5s <span>CANDLES · UTC</span></div>
@@ -77,6 +87,7 @@ onBeforeUnmount(()=>{disposed=true;clearTimeout(retry);clearInterval(timer);ws?.
         <aside class="record-card"><div class="card-label">THE DATA TRAIL <span>↗</span></div><h2>Every update,<br>accounted for.</h2><p>Source time and receipt time stay separate. The record stays on disk.</p><dl><div><dt>Provider</dt><dd>Yahoo Finance</dd></div><div><dt>Source age <span>(wall clock)</span></dt><dd :class="{aged:packet?.source_ms && clock-packet.source_ms>20000}">{{age}}</dd></div><div><dt>Latest source time</dt><dd>{{stamp(packet?.source_ms)}}</dd></div><div><dt>Latest receipt time</dt><dd>{{stamp(packet?.receipt_ms)}}</dd></div><div><dt>Storage</dt><dd>SQLite · persistent</dd></div></dl><div class="stats"><div><b>{{packet?.stats?.receipts||0}}</b><span>RECEIPTS</span></div><div><b>{{packet?.stats?.revisions||0}}</b><span>VERSIONS</span></div></div><div class="feed-control"><button @click="command(feed==='unavailable'?'reconnect':'disconnect')" :disabled="!connected || packet?.feed?.enabled===false">{{feed==='unavailable'?'Reconnect Yahoo feed':'Test feed disconnect'}} <span>↗</span></button><small>{{packet?.feed?.enabled===false?'Live provider disabled for offline replay.':'Deliberately disconnects the source; saved observations remain available.'}}</small></div></aside>
       </div>
       <StrategyPanel :packet="packet" :symbol="selected" :connected="connected" />
+      <AIPanel :packet="packet" :symbol="selected" :capture="captureChart" />
       <section class="journal"><div class="journal-top"><div><span class="eyebrow">PERSISTENCE / RECEIPT JOURNAL</span><h2>Follow the observation.</h2></div><span>{{packet?.stats?.duplicates||0}} duplicate receipts · {{packet?.stats?.candle_versions||0}} candle versions <small>Totals include all instruments and live recording during replay.</small></span></div><div class="table-scroll"><table><thead><tr><th>RECEIPT / REVISION</th><th>SOURCE TIME · UTC</th><th>RECEIVED · UTC</th><th>PRICE</th><th>RESULT</th></tr></thead><tbody><tr v-for="row in packet?.recent||[]" :key="row.receipt_id"><td>#{{row.receipt_id}} <span>/ {{row.revision_id}} · v{{row.version}}</span></td><td>{{stamp(row.source_ms)}}</td><td>{{stamp(row.receipt_ms)}}</td><td>{{money(row.price)}}</td><td><span class="result">{{row.disposition}}</span></td></tr><tr v-if="!packet?.recent?.length"><td colspan="5" class="no-records">Waiting for recorded observations.</td></tr></tbody></table></div></section>
       <footer><span>Paper simulation only · no real orders</span><span>Volume is the nonnegative change in Yahoo’s cumulative daily volume, observed between updates; gaps are not reconstructed.</span><a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">Charts by TradingView ↗</a></footer>
     </main>

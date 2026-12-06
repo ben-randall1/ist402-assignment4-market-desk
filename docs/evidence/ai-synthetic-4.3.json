@@ -1,0 +1,836 @@
+{
+  "evidence_type": "SYNTHETIC PRICES + MOCKED MODEL; NOT LIVE YAHOO OR OPENAI",
+  "queued": {
+    "provider": {
+      "configured": true,
+      "provider": "MOCK ONLY",
+      "model": "mock",
+      "audio_model": "mock"
+    },
+    "enabled": true,
+    "account": {
+      "cash": 10000.0,
+      "position": 0.0,
+      "cost_basis": 0.0,
+      "mark": 20.0,
+      "realized_pnl": 0.0,
+      "unrealized_pnl": 0.0,
+      "equity": 10000.0,
+      "total_pnl": 0.0,
+      "fees": 0.0,
+      "return_pct": 0.0
+    },
+    "orders": [
+      {
+        "id": 1,
+        "side": "buy",
+        "status": "pending",
+        "decision_receipt": 11,
+        "after_receipt": 11,
+        "signal_time": 145,
+        "decision_ms": 150001,
+        "expires_ms": 180001,
+        "reason": "Waiting for a future first-seen source quote"
+      }
+    ],
+    "decisions": [
+      {
+        "id": 2,
+        "created_ms": 150001,
+        "context": {
+          "symbol": "AAPL",
+          "mode": "live",
+          "source": "Yahoo Finance WebSocket",
+          "feed": {
+            "state": "live"
+          },
+          "through": 11,
+          "as_of_ms": 150001,
+          "source_age_ms": 1,
+          "latest_observations": [
+            {
+              "receipt_id": 4,
+              "receipt_ms": 115001,
+              "source_ms": 115000,
+              "price": 7.0,
+              "disposition": "new"
+            },
+            {
+              "receipt_id": 5,
+              "receipt_ms": 120001,
+              "source_ms": 120000,
+              "price": 6.0,
+              "disposition": "new"
+            },
+            {
+              "receipt_id": 6,
+              "receipt_ms": 125001,
+              "source_ms": 125000,
+              "price": 5.0,
+              "disposition": "new"
+            },
+            {
+              "receipt_id": 7,
+              "receipt_ms": 130001,
+              "source_ms": 130000,
+              "price": 4.0,
+              "disposition": "new"
+            },
+            {
+              "receipt_id": 8,
+              "receipt_ms": 135001,
+              "source_ms": 135000,
+              "price": 3.0,
+              "disposition": "new"
+            },
+            {
+              "receipt_id": 9,
+              "receipt_ms": 140001,
+              "source_ms": 140000,
+              "price": 2.0,
+              "disposition": "new"
+            },
+            {
+              "receipt_id": 10,
+              "receipt_ms": 145001,
+              "source_ms": 145000,
+              "price": 20.0,
+              "disposition": "new"
+            },
+            {
+              "receipt_id": 11,
+              "receipt_ms": 150001,
+              "source_ms": 150000,
+              "price": 20.0,
+              "disposition": "new"
+            }
+          ],
+          "chart_bars": [
+            {
+              "symbol": "AAPL",
+              "time": 100,
+              "open": 10.0,
+              "high": 10.0,
+              "low": 10.0,
+              "close": 10.0,
+              "volume": 0,
+              "complete": true,
+              "source_ms": 100000,
+              "receipt_ms": 100001,
+              "observations": 1
+            },
+            {
+              "symbol": "AAPL",
+              "time": 105,
+              "open": 9.0,
+              "high": 9.0,
+              "low": 9.0,
+              "close": 9.0,
+              "volume": 0,
+              "complete": true,
+              "source_ms": 105000,
+              "receipt_ms": 105001,
+              "observations": 1
+            },
+            {
+              "symbol": "AAPL",
+              "time": 110,
+              "open": 8.0,
+              "high": 8.0,
+              "low": 8.0,
+              "close": 8.0,
+              "volume": 0,
+              "complete": true,
+              "source_ms": 110000,
+              "receipt_ms": 110001,
+              "observations": 1
+            },
+            {
+              "symbol": "AAPL",
+              "time": 115,
+              "open": 7.0,
+              "high": 7.0,
+              "low": 7.0,
+              "close": 7.0,
+              "volume": 0,
+              "complete": true,
+              "source_ms": 115000,
+              "receipt_ms": 115001,
+              "observations": 1
+            },
+            {
+              "symbol": "AAPL",
+              "time": 120,
+              "open": 6.0,
+              "high": 6.0,
+              "low": 6.0,
+              "close": 6.0,
+              "volume": 0,
+              "complete": true,
+              "source_ms": 120000,
+              "receipt_ms": 120001,
+              "observations": 1
+            },
+            {
+              "symbol": "AAPL",
+              "time": 125,
+              "open": 5.0,
+              "high": 5.0,
+              "low": 5.0,
+              "close": 5.0,
+              "volume": 0,
+              "complete": true,
+              "source_ms": 125000,
+              "receipt_ms": 125001,
+              "observations": 1
+            },
+            {
+              "symbol": "AAPL",
+              "time": 130,
+              "open": 4.0,
+              "high": 4.0,
+              "low": 4.0,
+              "close": 4.0,
+              "volume": 0,
+              "complete": true,
+              "source_ms": 130000,
+              "receipt_ms": 130001,
+              "observations": 1
+            },
+            {
+              "symbol": "AAPL",
+              "time": 135,
+              "open": 3.0,
+              "high": 3.0,
+              "low": 3.0,
+              "close": 3.0,
+              "volume": 0,
+              "complete": true,
+              "source_ms": 135000,
+              "receipt_ms": 135001,
+              "observations": 1
+            },
+            {
+              "symbol": "AAPL",
+              "time": 140,
+              "open": 2.0,
+              "high": 2.0,
+              "low": 2.0,
+              "close": 2.0,
+              "volume": 0,
+              "complete": true,
+              "source_ms": 140000,
+              "receipt_ms": 140001,
+              "observations": 1
+            },
+            {
+              "symbol": "AAPL",
+              "time": 145,
+              "open": 20.0,
+              "high": 20.0,
+              "low": 20.0,
+              "close": 20.0,
+              "volume": 0,
+              "complete": true,
+              "source_ms": 145000,
+              "receipt_ms": 145001,
+              "observations": 1
+            },
+            {
+              "symbol": "AAPL",
+              "time": 150,
+              "open": 20.0,
+              "high": 20.0,
+              "low": 20.0,
+              "close": 20.0,
+              "volume": 0,
+              "complete": false,
+              "source_ms": 150000,
+              "receipt_ms": 150001,
+              "observations": 1
+            }
+          ],
+          "frozen_decisions": [
+            {
+              "time": 100,
+              "receipt_id": 2,
+              "decision_ms": 105001,
+              "close": 10.0,
+              "fast": null,
+              "slow": null,
+              "signal": null
+            },
+            {
+              "time": 105,
+              "receipt_id": 3,
+              "decision_ms": 110001,
+              "close": 9.0,
+              "fast": null,
+              "slow": null,
+              "signal": null
+            },
+            {
+              "time": 110,
+              "receipt_id": 4,
+              "decision_ms": 115001,
+              "close": 8.0,
+              "fast": 9.0,
+              "slow": null,
+              "signal": null
+            },
+            {
+              "time": 115,
+              "receipt_id": 5,
+              "decision_ms": 120001,
+              "close": 7.0,
+              "fast": 8.0,
+              "slow": null,
+              "signal": null
+            },
+            {
+              "time": 120,
+              "receipt_id": 6,
+              "decision_ms": 125001,
+              "close": 6.0,
+              "fast": 7.0,
+              "slow": null,
+              "signal": null
+            },
+            {
+              "time": 125,
+              "receipt_id": 7,
+              "decision_ms": 130001,
+              "close": 5.0,
+              "fast": 6.0,
+              "slow": null,
+              "signal": null
+            },
+            {
+              "time": 130,
+              "receipt_id": 8,
+              "decision_ms": 135001,
+              "close": 4.0,
+              "fast": 5.0,
+              "slow": null,
+              "signal": null
+            },
+            {
+              "time": 135,
+              "receipt_id": 9,
+              "decision_ms": 140001,
+              "close": 3.0,
+              "fast": 4.0,
+              "slow": 6.5,
+              "signal": null
+            },
+            {
+              "time": 140,
+              "receipt_id": 10,
+              "decision_ms": 145001,
+              "close": 2.0,
+              "fast": 3.0,
+              "slow": 5.5,
+              "signal": null
+            },
+            {
+              "time": 145,
+              "receipt_id": 11,
+              "decision_ms": 150001,
+              "close": 20.0,
+              "fast": 8.33333333,
+              "slow": 6.875,
+              "signal": "buy"
+            }
+          ],
+          "sma_decision": {
+            "time": 145,
+            "receipt_id": 11,
+            "decision_ms": 150001,
+            "close": 20.0,
+            "fast": 8.33333333,
+            "slow": 6.875,
+            "signal": "buy"
+          },
+          "journal_account": {
+            "cash": 10000.0,
+            "position": 0.0,
+            "cost_basis": 0.0,
+            "mark": 20.0,
+            "realized_pnl": 0.0,
+            "unrealized_pnl": 0.0,
+            "equity": 10000.0,
+            "total_pnl": 0.0,
+            "fees": 0.0,
+            "return_pct": 0.0
+          },
+          "journal_fills": [],
+          "ai_paper_account": {
+            "cash": 10000.0,
+            "position": 0.0,
+            "cost_basis": 0.0,
+            "mark": 20.0,
+            "realized_pnl": 0.0,
+            "unrealized_pnl": 0.0,
+            "equity": 10000.0,
+            "total_pnl": 0.0,
+            "fees": 0.0,
+            "return_pct": 0.0
+          },
+          "ai_orders": [],
+          "assumptions": "Observed bars; SMA 3/8; AI confirms crossover or vetoes. Long only, fixed size, $1 fee, 5bps slippage. No real orders. Recorded data is not live."
+        },
+        "automatic": true,
+        "status": "queued",
+        "reason": "Waiting for a future first-seen source quote",
+        "response": {
+          "text": "{\"action\":\"buy\",\"explanation\":\"Confirms the synthetic crossover\"}",
+          "model": "mock",
+          "response_id": "mock-response"
+        },
+        "decision": {
+          "action": "buy",
+          "explanation": "Confirms the synthetic crossover"
+        },
+        "order_id": 1,
+        "account_after_check": {
+          "cash": 10000.0,
+          "position": 0.0,
+          "cost_basis": 0.0,
+          "mark": 20.0,
+          "realized_pnl": 0.0,
+          "unrealized_pnl": 0.0,
+          "equity": 10000.0,
+          "total_pnl": 0.0,
+          "fees": 0.0,
+          "return_pct": 0.0
+        }
+      }
+    ]
+  },
+  "after_future_quote": {
+    "provider": {
+      "configured": true,
+      "provider": "MOCK ONLY",
+      "model": "mock",
+      "audio_model": "mock"
+    },
+    "enabled": true,
+    "account": {
+      "cash": 9978.99,
+      "position": 1.0,
+      "cost_basis": 21.01,
+      "mark": 20.0,
+      "realized_pnl": 0.0,
+      "unrealized_pnl": -1.01,
+      "equity": 9998.99,
+      "total_pnl": -1.01,
+      "fees": 1.0,
+      "return_pct": -0.0101
+    },
+    "orders": [
+      {
+        "id": 1,
+        "side": "buy",
+        "status": "filled",
+        "decision_receipt": 11,
+        "after_receipt": 11,
+        "signal_time": 145,
+        "decision_ms": 150001,
+        "expires_ms": 180001,
+        "reason": "Simulated later-quote execution",
+        "price": 20.01,
+        "quantity": 1.0,
+        "fee": 1.0,
+        "realized_pnl": 0.0,
+        "execution_receipt": 12,
+        "execution_source_ms": 151000,
+        "execution_receipt_ms": 151001,
+        "account_after": {
+          "cash": 9978.99,
+          "position": 1.0,
+          "cost_basis": 21.01,
+          "mark": 20.0,
+          "realized_pnl": 0.0,
+          "unrealized_pnl": -1.01,
+          "equity": 9998.99,
+          "total_pnl": -1.01,
+          "fees": 1.0,
+          "return_pct": -0.0101
+        }
+      }
+    ],
+    "decisions": [
+      {
+        "id": 2,
+        "created_ms": 150001,
+        "context": {
+          "symbol": "AAPL",
+          "mode": "live",
+          "source": "Yahoo Finance WebSocket",
+          "feed": {
+            "state": "live"
+          },
+          "through": 11,
+          "as_of_ms": 150001,
+          "source_age_ms": 1,
+          "latest_observations": [
+            {
+              "receipt_id": 4,
+              "receipt_ms": 115001,
+              "source_ms": 115000,
+              "price": 7.0,
+              "disposition": "new"
+            },
+            {
+              "receipt_id": 5,
+              "receipt_ms": 120001,
+              "source_ms": 120000,
+              "price": 6.0,
+              "disposition": "new"
+            },
+            {
+              "receipt_id": 6,
+              "receipt_ms": 125001,
+              "source_ms": 125000,
+              "price": 5.0,
+              "disposition": "new"
+            },
+            {
+              "receipt_id": 7,
+              "receipt_ms": 130001,
+              "source_ms": 130000,
+              "price": 4.0,
+              "disposition": "new"
+            },
+            {
+              "receipt_id": 8,
+              "receipt_ms": 135001,
+              "source_ms": 135000,
+              "price": 3.0,
+              "disposition": "new"
+            },
+            {
+              "receipt_id": 9,
+              "receipt_ms": 140001,
+              "source_ms": 140000,
+              "price": 2.0,
+              "disposition": "new"
+            },
+            {
+              "receipt_id": 10,
+              "receipt_ms": 145001,
+              "source_ms": 145000,
+              "price": 20.0,
+              "disposition": "new"
+            },
+            {
+              "receipt_id": 11,
+              "receipt_ms": 150001,
+              "source_ms": 150000,
+              "price": 20.0,
+              "disposition": "new"
+            }
+          ],
+          "chart_bars": [
+            {
+              "symbol": "AAPL",
+              "time": 100,
+              "open": 10.0,
+              "high": 10.0,
+              "low": 10.0,
+              "close": 10.0,
+              "volume": 0,
+              "complete": true,
+              "source_ms": 100000,
+              "receipt_ms": 100001,
+              "observations": 1
+            },
+            {
+              "symbol": "AAPL",
+              "time": 105,
+              "open": 9.0,
+              "high": 9.0,
+              "low": 9.0,
+              "close": 9.0,
+              "volume": 0,
+              "complete": true,
+              "source_ms": 105000,
+              "receipt_ms": 105001,
+              "observations": 1
+            },
+            {
+              "symbol": "AAPL",
+              "time": 110,
+              "open": 8.0,
+              "high": 8.0,
+              "low": 8.0,
+              "close": 8.0,
+              "volume": 0,
+              "complete": true,
+              "source_ms": 110000,
+              "receipt_ms": 110001,
+              "observations": 1
+            },
+            {
+              "symbol": "AAPL",
+              "time": 115,
+              "open": 7.0,
+              "high": 7.0,
+              "low": 7.0,
+              "close": 7.0,
+              "volume": 0,
+              "complete": true,
+              "source_ms": 115000,
+              "receipt_ms": 115001,
+              "observations": 1
+            },
+            {
+              "symbol": "AAPL",
+              "time": 120,
+              "open": 6.0,
+              "high": 6.0,
+              "low": 6.0,
+              "close": 6.0,
+              "volume": 0,
+              "complete": true,
+              "source_ms": 120000,
+              "receipt_ms": 120001,
+              "observations": 1
+            },
+            {
+              "symbol": "AAPL",
+              "time": 125,
+              "open": 5.0,
+              "high": 5.0,
+              "low": 5.0,
+              "close": 5.0,
+              "volume": 0,
+              "complete": true,
+              "source_ms": 125000,
+              "receipt_ms": 125001,
+              "observations": 1
+            },
+            {
+              "symbol": "AAPL",
+              "time": 130,
+              "open": 4.0,
+              "high": 4.0,
+              "low": 4.0,
+              "close": 4.0,
+              "volume": 0,
+              "complete": true,
+              "source_ms": 130000,
+              "receipt_ms": 130001,
+              "observations": 1
+            },
+            {
+              "symbol": "AAPL",
+              "time": 135,
+              "open": 3.0,
+              "high": 3.0,
+              "low": 3.0,
+              "close": 3.0,
+              "volume": 0,
+              "complete": true,
+              "source_ms": 135000,
+              "receipt_ms": 135001,
+              "observations": 1
+            },
+            {
+              "symbol": "AAPL",
+              "time": 140,
+              "open": 2.0,
+              "high": 2.0,
+              "low": 2.0,
+              "close": 2.0,
+              "volume": 0,
+              "complete": true,
+              "source_ms": 140000,
+              "receipt_ms": 140001,
+              "observations": 1
+            },
+            {
+              "symbol": "AAPL",
+              "time": 145,
+              "open": 20.0,
+              "high": 20.0,
+              "low": 20.0,
+              "close": 20.0,
+              "volume": 0,
+              "complete": true,
+              "source_ms": 145000,
+              "receipt_ms": 145001,
+              "observations": 1
+            },
+            {
+              "symbol": "AAPL",
+              "time": 150,
+              "open": 20.0,
+              "high": 20.0,
+              "low": 20.0,
+              "close": 20.0,
+              "volume": 0,
+              "complete": false,
+              "source_ms": 150000,
+              "receipt_ms": 150001,
+              "observations": 1
+            }
+          ],
+          "frozen_decisions": [
+            {
+              "time": 100,
+              "receipt_id": 2,
+              "decision_ms": 105001,
+              "close": 10.0,
+              "fast": null,
+              "slow": null,
+              "signal": null
+            },
+            {
+              "time": 105,
+              "receipt_id": 3,
+              "decision_ms": 110001,
+              "close": 9.0,
+              "fast": null,
+              "slow": null,
+              "signal": null
+            },
+            {
+              "time": 110,
+              "receipt_id": 4,
+              "decision_ms": 115001,
+              "close": 8.0,
+              "fast": 9.0,
+              "slow": null,
+              "signal": null
+            },
+            {
+              "time": 115,
+              "receipt_id": 5,
+              "decision_ms": 120001,
+              "close": 7.0,
+              "fast": 8.0,
+              "slow": null,
+              "signal": null
+            },
+            {
+              "time": 120,
+              "receipt_id": 6,
+              "decision_ms": 125001,
+              "close": 6.0,
+              "fast": 7.0,
+              "slow": null,
+              "signal": null
+            },
+            {
+              "time": 125,
+              "receipt_id": 7,
+              "decision_ms": 130001,
+              "close": 5.0,
+              "fast": 6.0,
+              "slow": null,
+              "signal": null
+            },
+            {
+              "time": 130,
+              "receipt_id": 8,
+              "decision_ms": 135001,
+              "close": 4.0,
+              "fast": 5.0,
+              "slow": null,
+              "signal": null
+            },
+            {
+              "time": 135,
+              "receipt_id": 9,
+              "decision_ms": 140001,
+              "close": 3.0,
+              "fast": 4.0,
+              "slow": 6.5,
+              "signal": null
+            },
+            {
+              "time": 140,
+              "receipt_id": 10,
+              "decision_ms": 145001,
+              "close": 2.0,
+              "fast": 3.0,
+              "slow": 5.5,
+              "signal": null
+            },
+            {
+              "time": 145,
+              "receipt_id": 11,
+              "decision_ms": 150001,
+              "close": 20.0,
+              "fast": 8.33333333,
+              "slow": 6.875,
+              "signal": "buy"
+            }
+          ],
+          "sma_decision": {
+            "time": 145,
+            "receipt_id": 11,
+            "decision_ms": 150001,
+            "close": 20.0,
+            "fast": 8.33333333,
+            "slow": 6.875,
+            "signal": "buy"
+          },
+          "journal_account": {
+            "cash": 10000.0,
+            "position": 0.0,
+            "cost_basis": 0.0,
+            "mark": 20.0,
+            "realized_pnl": 0.0,
+            "unrealized_pnl": 0.0,
+            "equity": 10000.0,
+            "total_pnl": 0.0,
+            "fees": 0.0,
+            "return_pct": 0.0
+          },
+          "journal_fills": [],
+          "ai_paper_account": {
+            "cash": 10000.0,
+            "position": 0.0,
+            "cost_basis": 0.0,
+            "mark": 20.0,
+            "realized_pnl": 0.0,
+            "unrealized_pnl": 0.0,
+            "equity": 10000.0,
+            "total_pnl": 0.0,
+            "fees": 0.0,
+            "return_pct": 0.0
+          },
+          "ai_orders": [],
+          "assumptions": "Observed bars; SMA 3/8; AI confirms crossover or vetoes. Long only, fixed size, $1 fee, 5bps slippage. No real orders. Recorded data is not live."
+        },
+        "automatic": true,
+        "status": "queued",
+        "reason": "Waiting for a future first-seen source quote",
+        "response": {
+          "text": "{\"action\":\"buy\",\"explanation\":\"Confirms the synthetic crossover\"}",
+          "model": "mock",
+          "response_id": "mock-response"
+        },
+        "decision": {
+          "action": "buy",
+          "explanation": "Confirms the synthetic crossover"
+        },
+        "order_id": 1,
+        "account_after_check": {
+          "cash": 10000.0,
+          "position": 0.0,
+          "cost_basis": 0.0,
+          "mark": 20.0,
+          "realized_pnl": 0.0,
+          "unrealized_pnl": 0.0,
+          "equity": 10000.0,
+          "total_pnl": 0.0,
+          "fees": 0.0,
+          "return_pct": 0.0
+        }
+      }
+    ]
+  }
+}

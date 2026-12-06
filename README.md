@@ -1,9 +1,9 @@
-# Market Desk — Assignment 4.2 (cumulative 4.1 + 4.2)
+# Market Desk — Assignment 4.3 (cumulative 4.1–4.3)
 
 A local Vue + FastAPI + SQLite workstation that records Yahoo Finance WebSocket
 observations, forms five-second candlesticks with corresponding observed volume deltas,
 and replays the immutable receipt journal. Includes AAPL and BTC-USD, SMA overlays and crossovers, a simulated journal account,
-and persisted historical backtests. All orders are simulated; no broker is connected.
+and persisted historical backtests. Part 4.3 adds checked OpenAI decisions, a forward-only paper bot, grounded text, chart vision and WebRTC speech. All orders are simulated; no broker is connected.
 
 ## Setup and start
 
@@ -128,5 +128,54 @@ recordings; it has no retention policy or production throughput guarantees.
 Part 4.2 limitations: simulated fills assume unlimited liquidity at an observed quote
 plus costs; quotes are not executable offers. Recorded history is short and incomplete.
 Survivorship/universe selection, parameter overfitting, omitted market impact and gaps
-limit interpretation. No return demonstrates future performance. AI decision services
-and audio are reserved for Part 4.3. The [Part 4.1 report](docs/report-4.1.md) is archived.
+limit interpretation. No return demonstrates future performance. Live AI text/vision and speech have not been verified in this submission because no API key was provided. The application fails visibly without a provider; synthetic/mocked tests are labeled separately. The [Part 4.1](docs/report-4.1.md) and [Part 4.2](docs/report-4.2.md) reports are archived.
+
+
+## AI decisions, chat, vision and speech
+
+No key is required for market recording, replay, accounting, backtests or offline tests.
+For the optional-to-configure but assignment-required **live AI integrations**, copy
+`.env.example` to `.env`, set `OPENAI_API_KEY` locally, and restart `sh scripts/start.sh`.
+The startup script loads `.env`; it is ignored by Git. Never put a key in Vue or chat.
+The defaults are `gpt-4.1-mini` for Responses text/vision and `gpt-realtime-2.1`
+for Realtime WebRTC; model access and billing depend on the provider account.
+
+- **Preview AI decision** sends a fixed receipt prefix, recent observations, frozen
+  completed-bar SMA values/crossover, chart bars, the journal account/fills and the
+  separate current AI paper account. It validates an action and explanation but cannot trade.
+- **Start paper bot** requires configured OpenAI and fresh live Yahoo data for the selected
+  symbol. It arms at the current receipt, skipping previous history. On each new completed
+  bar, the model can confirm its SMA crossover or veto with hold. The server rechecks
+  context, feed freshness and position, then queues an order. A future first-seen quote
+  after the model response is required to fill it. $1 fee, 5 bps, no shorts/pyramiding.
+  Stop cancels pending orders. Restart restores the account but leaves automation stopped.
+  Arming is server-side; closing a browser does not stop it. Use **Stop paper bot**.
+- **AI decision audit** exposes frozen input, raw textual response, model/response ID,
+  validation/skip reason and account after checking. **AI order outcomes** shows future
+  execution receipt and resulting account. Both are separate from the 4.2 journal account.
+- **Ask workstation** sends the selected prefix and simulated activity for a read-only
+  answer. Questions are independent; the UI retains prior replies until symbol/mode change.
+- **Interpret chart image** captures the actual Lightweight Charts canvas, adds instrument,
+  SMA, source-time, receipt and mode labels, and sends the PNG plus the same context to the
+  vision model. It is image input, not a text-only summary. The preview and PNG hash are visible.
+- **Start live speech** requests microphone access and negotiates WebRTC with the live
+  Realtime API. The backend authenticates SDP signaling; the long-lived key stays server-side.
+  Microphone audio goes directly to OpenAI; generated speech plays in the browser. The data
+  channel displays transcripts. Context freezes at session start; restart to refresh it.
+  Speech has no order tools. Stop, failure, timeout, mode/instrument change and unmount close
+  the connection and stop all microphone tracks. Microphone permission and audio playback
+  depend on the browser. A configured key is checked before opening the microphone.
+
+Chat/vision/audio never place orders. No fixture response is presented as a live model.
+Missing keys, timeouts, HTTP errors, refusals and malformed outputs are visible failures;
+there is no generated-price, canned-response or prerecorded-audio fallback. API calls send
+market/context data and the typed question, plus chart imagery for vision or microphone
+media for speech, to OpenAI. Chat/image/audio data is not stored by this application;
+AI decision contexts, responses, account and order state transitions are appended to local
+SQLite. `store:false` is used for Responses requests; provider policies still apply.
+
+The six Chromium tests include unavailable AI, mocked chat/vision, mocked speech
+negotiation failure and a mocked connected transcript/stop lifecycle. They use an isolated
+recording database and explicitly remove any provider key. Python tests inject mock
+provider transports; they do not verify a live model or audio conversation. See the
+[evidence log](docs/evidence.md) for actual results and outstanding live demonstrations.

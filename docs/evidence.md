@@ -176,3 +176,101 @@ No credentials or private Canvas content are included in the repository.
   this is an edited demonstration, not an uninterrupted desktop recording.
 - Publication, clean-checkout, public-video access and Actions results are appended
   after verification. Canvas upload is a separate final submission action.
+
+## Part 4.3 — December 5, 2026
+
+### Intent, scope and honest provider boundary
+
+- User requested completion and submission of 4.3. Read the authenticated assignment and
+  cumulative overview. Added no private course pages to Git. User explicitly selected
+  “Implement it and report live verification as unavailable” rather than configuring a key.
+- Implemented checked model decisions, forward-only automatic paper execution, grounded
+  text questions, real rendered-chart image input, and native Realtime WebRTC signaling,
+  microphone/remote audio tracks, transcripts, visible errors and cleanup.
+- Relevant generated files: `backend/ai.py`, `backend/main.py`, `frontend/src/AIPanel.vue`,
+  chart capture in `App.vue`, `tests/test_ai.py`, `frontend/tests/workstation.spec.js`.
+- No live OpenAI request or two-way speech conversation was verified. Missing-key browser
+  observations are actual application failures, not evidence of a natural provider outage.
+  Mocked tests establish the local contracts only. The required live model/audio
+  demonstrations remain unmet; report and video disclose this limitation.
+
+### Information, decisions and outcomes
+
+- Decision: retain 4.1 receipt/revision tables and 4.2 independent SMA/account references.
+  Create a separate forward AI account and append-only `ai_events` audit. Previews are
+  read-only; arming starts at the current cursor and never trades historical crossovers.
+- The model receives observations/timestamps, mode/age/status, chart bars, frozen indicators,
+  and simulated account/fill/order context. Only a checked action matching the latest
+  completed-bar crossover can queue an order. Hold, disagreement, invalid/refused output,
+  stale/superseded context and invalid position skip without a fill.
+- Important design: the response-time receipt barrier covers quotes arriving during the
+  model call. Only a future first-seen quote after that barrier and knowledge clock may
+  execute. Old opens, duplicates, revisions and pre-decision delayed prices are excluded.
+  Stop/restart/source failure/expiry and newer crossovers cancel pending orders.
+- Evidence: `tests/test_ai.py` exercises this path with explicitly synthetic prices and
+  mocked providers/transports. $20 quote + 5bps + $1 fee => $20.01 simulated fill,
+  $9,978.99 cash, position 1 and $1 fees. This is not a live market or model outcome.
+
+### Failed/revised approaches and resulting checks
+
+- Initial synthetic bot fixture crossed on the current unfinished bar, so no order was
+  correctly queued. Inspected independent `Indicators` values, adjusted the synthetic
+  close sequence so the crossover was completed at the target receipt, and retained the
+  engine's completion rule. A multipart test also needed to account for JSON escaping
+  inside the audio session instructions. These were fixture/assertion corrections.
+- Browser startup first failed on localhost sandbox binding, then on a missing Chromium
+  build. Local networking permission and the official Playwright browser download resolved
+  setup. An old `.account-grid` assertion became ambiguous after adding a separate AI
+  account; scoped it to the existing backtest result. No account calculation was changed.
+- Manual browser inspection caught a real frontend defect after the first fast tests
+  passed: a getter returning `[symbol, packet.mode]` created a new array on every packet,
+  clearing replies and stopping speech each second. `AIPanel.vue` now watches two separate
+  getters. Added checks crossing two real WebSocket refreshes for the decision result,
+  mocked chat/vision replies and mocked connected speech. The revised suite passed.
+  Decision: visual inspection supplements fast automation; retain the persistence checks.
+
+### Verification and running-browser evidence
+
+- [43 Python tests](evidence/tests-4.3.txt) pass using the required offline command.
+  The 4.2 reference SMA, receipt-invariance and known-accounting tests remain. New checks
+  cover invalid JSON/action/schema, timeout/auth/rate-limit/server/refusal/incomplete
+  responses, context pinning, hold/disagreement, stop during response, superseded/stale
+  data, quotes arriving during response, fees, restart, image validation and audio errors.
+- [Production build](evidence/build-4.3.txt) succeeds. [Six Chromium tests](evidence/browser-tests-4.3.txt)
+  pass against a disposable SQLite database containing the original 200-receipt Yahoo
+  recording. The harness removes any OpenAI key and disables live Yahoo. Browser tests
+  cover the chart, replay, backtest persistence, unavailable controls, actual PNG capture,
+  mocked chat/vision and mocked audio negotiation failure/connected transcript/Stop cleanup,
+  state across refreshes and 390px layout. No synthetic response is claimed as live.
+- The missing-key browser path shows unavailable decisions, refusal to arm automation,
+  unavailable text/vision responses and an audio failure before opening a microphone.
+  The separate AI account remains $10,000 and flat. Exact screenshots/video are linked
+  after final capture. Prior 4.1/4.2 live Yahoo observations are historical evidence only;
+  no new live Yahoo availability claim is made for this offline demonstration.
+- One existing Starlette/httpx test-client deprecation warning remains; it does not fail
+  the 43 tests. No live model/image interpretation quality, account-specific model access,
+  real microphone/speaker quality or real WebRTC connectivity is established by these tests.
+
+### Captures and video
+
+- Final running-browser captures: [dashboard](evidence/dashboard-4.3.jpg),
+  [replay start](evidence/replay-4.3.jpg), [replay completion](evidence/replay-progress-4.3.jpg),
+  [saved backtest](evidence/backtest-4.3.jpg), [unavailable checked decision](evidence/decision-unavailable-4.3.jpg),
+  and [rendered vision PNG / audio unavailable](evidence/vision-audio-unavailable-4.3.jpg).
+  Decision results remained after subsequent snapshots following the watcher fix.
+- [Synthetic-only full decision/fill trace](evidence/ai-synthetic-4.3.json) preserves the
+  checked mock response, frozen market/indicator/account context, response barrier,
+  pending state, later quote, simulated fill and resulting balances. The file explicitly
+  labels synthetic prices and a mocked model; none of it is live-provider evidence.
+- [45-second edited demonstration/process video](evidence/demo-4.3.mp4) was created by
+  `scripts/build_demo.py` from these actual browser captures. It crops readable regions,
+  holds selected screenshots and adds explanatory captions. Replay shows selected start
+  and completed prefixes, not continuous screen capture. The captions identify
+  `AIDesk.decide`'s response barrier and the `AIPanel.vue` watcher revision.
+- [Decoded metadata](evidence/video-4.3.json): H.264, 1280×832, 10fps, 45 seconds and 450
+  successfully decoded frames. Selected decoded backtest, AI and speech frames were
+  visually inspected for readable framing/captions. There is no audio stream or live
+  model/audio conversation. The final shot discloses that those requirements remain
+  unverified and shows that the microphone was not opened.
+- A final context-switch check also verifies that a delayed answer for AAPL cannot
+  repopulate the panel after switching to BTC-USD. Question text is frozen with its request.

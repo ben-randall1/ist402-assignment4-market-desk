@@ -1,0 +1,18 @@
+{
+  "ffmpeg_version": "9.0 built with Apple clang version 13.1.6 (clang-1316.0.21.2.5)",
+  "codec": "h264",
+  "pix_fmt": "yuv420p(progressive)",
+  "fps": 10.0,
+  "source_size": [
+    1280,
+    832
+  ],
+  "size": [
+    1280,
+    832
+  ],
+  "rotate": 0,
+  "duration": 45.0,
+  "decoded_frames": 450,
+  "evidence": "Edited/cropped actual browser screenshots held with captions; no audio; not an uninterrupted recording; live AI unavailable"
+}

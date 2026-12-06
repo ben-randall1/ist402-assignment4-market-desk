@@ -6,13 +6,37 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 import yfinance as yf
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Query, HTTPException
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Query, HTTPException, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, model_validator
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 from .store import Store, SOURCE
 from .strategy import Config, batch_indicators, simulate
+from .ai import AIDesk, ProviderError, validate_image
 
 SYMBOLS = ["AAPL", "BTC-USD"]
+ORIGINS = ("http://127.0.0.1:8000", "http://localhost:8000", "http://localhost:5173", "http://127.0.0.1:5173")
+
+
+class AIRequest(BaseModel):
+    symbol: str = "AAPL"
+    through: int | None = Field(None, ge=0)
+    mode: str = Field("stored", pattern="^(live|stored|replay)$")
+    question: str = Field("Explain the workstation's current data and simulated activity.", min_length=1, max_length=2000)
+    image: str | None = Field(None, max_length=2800000)
+    sdp: str | None = Field(None, max_length=100000)
+
+    @model_validator(mode="after")
+    def supported(self):
+        if self.symbol not in SYMBOLS:
+            raise ValueError("Unsupported symbol")
+        return self
+
+
+class BotRequest(BaseModel):
+    symbol: str = "AAPL"
+    enabled: bool
 
 
 class BacktestRequest(BaseModel):
@@ -90,16 +114,21 @@ class Feed:
         return result
 
 
-def create_app(db_path=None, live=True):
+def create_app(db_path=None, live=True, ai_provider=None, now=None):
     store = Store(db_path or os.getenv("MARKET_DB", "data/market.sqlite3"))
     feed = Feed(store)
     if not live:
         feed.state, feed.detail = "unavailable", "Live provider disabled; use Replay record for stored observations"
+    desk = AIDesk(store, feed, live, provider=ai_provider, now=now)
 
     @asynccontextmanager
     async def lifespan(app):
         task = asyncio.create_task(feed.run()) if live else None
+        bot_task = asyncio.create_task(desk.run())
         yield
+        bot_task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await bot_task
         if task:
             task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
@@ -107,8 +136,79 @@ def create_app(db_path=None, live=True):
         store.db.close()
 
     app = FastAPI(title="Market Desk", lifespan=lifespan)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
     app.state.store, app.state.feed = store, feed
+    app.state.desk = desk
     simulation_cache = {}
+
+    @app.middleware("http")
+    async def local_writes(request: Request, call_next):
+        if request.method == "POST":
+            origin = request.headers.get("origin")
+            if origin and origin not in ORIGINS:
+                return JSONResponse({"detail": "Cross-site control rejected"}, status_code=403)
+            if request.headers.get("content-type", "").split(";")[0] != "application/json":
+                return JSONResponse({"detail": "Use application/json"}, status_code=415)
+            # Cap JSON before parsing, including chunked requests; no unbounded image body.
+            body = bytearray()
+            async for chunk in request.stream():
+                body.extend(chunk)
+                if len(body) > 3000000:
+                    return JSONResponse({"detail": "Request too large"}, status_code=413)
+            request._body = bytes(body)
+        return await call_next(request)
+
+    @app.exception_handler(ProviderError)
+    async def provider_error(request, exc):
+        return JSONResponse({"detail": str(exc)}, status_code=503)
+
+    @app.get("/api/ai/status")
+    async def ai_status(symbol: str = "AAPL"):
+        if symbol not in SYMBOLS:
+            raise HTTPException(422, "Unsupported symbol")
+        return desk.view(symbol)
+
+    @app.post("/api/ai/bot")
+    async def ai_bot(request: BotRequest):
+        if request.symbol not in SYMBOLS:
+            raise HTTPException(422, "Unsupported symbol")
+        if request.enabled:
+            async with desk.lock:
+                desk.start(request.symbol)
+        else:
+            desk.stop(request.symbol)
+        return desk.view(request.symbol)
+
+    @app.post("/api/ai/decision")
+    async def ai_decision(request: AIRequest):
+        if desk.lock.locked():
+            raise HTTPException(409, "A decision is already in progress")
+        async with desk.lock:
+            return await desk.decide(request.symbol, request.through, request.mode)
+
+    @app.post("/api/ai/chat")
+    async def ai_chat(request: AIRequest):
+        context = desk.context(request.symbol, request.through, request.mode)
+        response = await desk.provider.respond(context, request.question)
+        return {**response, "through": context["through"], "mode": request.mode}
+
+    @app.post("/api/ai/vision")
+    async def ai_vision(request: AIRequest):
+        try:
+            digest = validate_image(request.image or "")
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from None
+        context = desk.context(request.symbol, request.through, request.mode)
+        response = await desk.provider.respond(context, "Interpret this chart image, distinguish visible patterns from exact numeric calculations, and explain uncertainty. " + request.question, image=request.image)
+        return {**response, "through": context["through"], "mode": request.mode, "image_sha256": digest}
+
+    @app.post("/api/ai/audio")
+    async def ai_audio(request: AIRequest):
+        if not request.sdp or not request.sdp.startswith("v=0"):
+            raise HTTPException(422, "A WebRTC SDP offer is required")
+        context = desk.context(request.symbol, request.through, request.mode)
+        answer = await desk.provider.audio(context, request.sdp)
+        return {"sdp": answer, "through": context["through"], "mode": request.mode}
 
     def snapshot(symbol, through=None):
         events = store.events(through)
@@ -171,7 +271,7 @@ def create_app(db_path=None, live=True):
     async def socket(ws: WebSocket):
         # Local control channel: reject cross-site browser clients.
         origin = ws.headers.get("origin", "")
-        if origin and origin not in ("http://127.0.0.1:8000", "http://localhost:8000", "http://localhost:5173", "http://127.0.0.1:5173"):
+        if origin and origin not in ORIGINS:
             await ws.close(code=1008)
             return
         await ws.accept()

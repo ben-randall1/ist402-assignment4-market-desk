@@ -1,0 +1,39 @@
+
+> market-desk@1.0.0 test:browser
+> playwright test
+
+[WebServer] INFO:     Started server process [42438]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+[WebServer] INFO:     127.0.0.1:52463 - "WebSocket /ws" [accepted]
+[WebServer] INFO:     connection open
+
+Running 6 tests using 1 worker
+
+(node:42480) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] INFO:     127.0.0.1:52475 - "WebSocket /ws" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:52476 - "WebSocket /ws" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:52477 - "WebSocket /ws" [accepted]
+[WebServer] INFO:     connection open
+  ✓  1 tests/workstation.spec.js:3:1 › recorded chart, unavailable source, receipt replay, and persistent backtest (2.2s)
+[WebServer] INFO:     127.0.0.1:52481 - "WebSocket /ws" [accepted]
+[WebServer] INFO:     connection open
+  ✓  2 tests/workstation.spec.js:31:1 › validation, instrument switching, and narrow-screen layout (637ms)
+[WebServer] INFO:     127.0.0.1:52484 - "WebSocket /ws" [accepted]
+[WebServer] INFO:     connection open
+  ✓  3 tests/workstation.spec.js:45:1 › real unavailable AI controls fail visibly and never arm a bot or open a microphone (3.1s)
+[WebServer] INFO:     127.0.0.1:52491 - "WebSocket /ws" [accepted]
+[WebServer] INFO:     connection open
+  ✓  4 tests/workstation.spec.js:66:1 › mocked text and vision responses show pinned provenance and send an actual PNG (3.1s)
+[WebServer] INFO:     127.0.0.1:52495 - "WebSocket /ws" [accepted]
+[WebServer] INFO:     connection open
+  ✓  5 tests/workstation.spec.js:103:1 › mocked WebRTC negotiation failure releases every microphone track (626ms)
+[WebServer] INFO:     127.0.0.1:52499 - "WebSocket /ws" [accepted]
+[WebServer] INFO:     connection open
+  ✓  6 tests/workstation.spec.js:127:1 › mocked connected speech displays transcript and Stop releases media (2.9s)
+
+  6 passed (15.3s)
