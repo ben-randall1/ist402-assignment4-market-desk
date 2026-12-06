@@ -1,0 +1,22 @@
+{
+  "verified_date": "2026-12-06",
+  "application_commit": "1cf2718e817ee3326912eae038a639c5bcc3cdc0",
+  "public_clone_head": "1cf2718e817ee3326912eae038a639c5bcc3cdc0",
+  "public_clone_tree": "3778c5c0fcd6e3780e7aeaa37de6060d3d666d3b",
+  "matches_tested_local_tree": true,
+  "repository_http_status": 200,
+  "video_url": "https://raw.githubusercontent.com/ben-randall1/ist402-assignment4-market-desk/1cf2718e817ee3326912eae038a639c5bcc3cdc0/docs/evidence/demo-4.3.mp4",
+  "video_http_status": 200,
+  "video_bytes": 619872,
+  "video_sha256": "914ebc9b8ebb1639333630864fd697845bb0a57b4c5a3f56df32b206b536861b",
+  "video_matches_local": true,
+  "actions_run_id": 47680687559,
+  "actions_run_url": "https://github.com/ben-randall1/ist402-assignment4-market-desk/actions/runs/47680687559",
+  "actions_job_id": 146180771726,
+  "actions_conclusion": "success",
+  "actions_python_step": "success",
+  "actions_build_step": "success",
+  "actions_browser_step": "success",
+  "actions_python_tests_passed": 43,
+  "actions_browser_tests_passed": 6
+}

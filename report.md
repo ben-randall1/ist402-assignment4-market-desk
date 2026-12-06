@@ -1,9 +1,12 @@
 # Assignment 4.3 — AI-Assisted Automated Trading and Interaction
 
-**Project:** Market Desk · IST 402 · December 5, 2026
+**Project:** Market Desk · IST 402 · December 5–6, 2026
+
 **Repository:** [ben-randall1/ist402-assignment4-market-desk](https://github.com/ben-randall1/ist402-assignment4-market-desk)
-**Submitted application commit:** APP_COMMIT_PENDING
-**Video:** [45-second combined demonstration/process video](https://github.com/ben-randall1/ist402-assignment4-market-desk/blob/main/docs/evidence/demo-4.3.mp4) · [direct MP4](https://raw.githubusercontent.com/ben-randall1/ist402-assignment4-market-desk/main/docs/evidence/demo-4.3.mp4).
+
+**Submitted application commit:** [`1cf2718e817ee3326912eae038a639c5bcc3cdc0`](https://github.com/ben-randall1/ist402-assignment4-market-desk/commit/1cf2718e817ee3326912eae038a639c5bcc3cdc0). This published application tree matches the clean-checkout-tested local tree; subsequent report/evidence updates do not change the application.
+
+**Video:** [45-second combined demonstration/process video](https://github.com/ben-randall1/ist402-assignment4-market-desk/blob/1cf2718e817ee3326912eae038a639c5bcc3cdc0/docs/evidence/demo-4.3.mp4) · [direct MP4](https://raw.githubusercontent.com/ben-randall1/ist402-assignment4-market-desk/1cf2718e817ee3326912eae038a639c5bcc3cdc0/docs/evidence/demo-4.3.mp4).
 
 ## Submission status and remaining requirement
 
@@ -82,7 +85,7 @@ implemented native live-speech path, but it has only mocked/failure verification
   backtest/equity/fills, persistent unavailable decisions, refusal to arm without fresh
   services, PNG capture and audio failure without opening a microphone. The source was
   deliberately disabled with the original labeled 200-receipt recording loaded.
-- **Clean checkout/publication:** CHECKOUT_PENDING
+- **Clean checkout/publication:** A fresh Git checkout installed the pinned Python requirements in a new virtual environment and the frontend lockfile with `npm ci`. All 43 Python tests, the production build and all six Chromium checks passed there. [Clean-checkout results](https://github.com/ben-randall1/ist402-assignment4-market-desk/blob/main/docs/evidence/clean-checkout-4.3.json). [GitHub Actions run 47680687559](https://github.com/ben-randall1/ist402-assignment4-market-desk/actions/runs/47680687559) passed the Python, build and Chromium steps on the published application commit. An anonymous public clone matches the tested tree, and the public MP4 returned HTTP 200 with bytes identical to the local verified video. [Publication checks](https://github.com/ben-randall1/ist402-assignment4-market-desk/blob/main/docs/evidence/publication-4.3.json).
 
 A synthetic end-to-end example records market receipts → completed upward SMA crossover →
 checked mock buy → pending order → future quote → simulated fill/account. At quote $20,

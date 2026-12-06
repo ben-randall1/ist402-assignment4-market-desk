@@ -72,3 +72,9 @@ references, why AI and retrospective accounts differ, how chart PNG reaches the 
 and how microphone tracks are released on failure/Stop. This disclosure does not claim
 that the student has already personally reviewed the generated implementation or practiced
 the separate in-class presentation.
+
+
+Publication was completed on December 6 through the connected GitHub integration after
+explicit approval for the existing public repository. A separate fresh environment and
+GitHub Actions verified the application. This follow-up changed report/evidence references,
+not the application models or implementation. Canvas receives only the Markdown report.

@@ -274,3 +274,33 @@ No credentials or private Canvas content are included in the repository.
   unverified and shows that the microphone was not opened.
 - A final context-switch check also verifies that a delayed answer for AAPL cannot
   repopulate the panel after switching to BTC-USD. Question text is frozen with its request.
+
+
+### Final publication and clean checkout — December 6, 2026
+
+- The initial CLI push failed because HTTPS Git credentials were unavailable. The connected
+  GitHub integration was used instead. Automatic approval review initially blocked an
+  evidence-image upload because the public destination had not been explicitly authorized;
+  the user then approved publishing the assignment files, dashboard screenshots and videos
+  to the named existing public repository. No credentials were copied into the project.
+- Cumulative 4.2 tree published as `40579e242783010bdc13d2ee3e6db540f0dd24c1`.
+  Tested 4.3 application published as `1cf2718e817ee3326912eae038a639c5bcc3cdc0`.
+  The Git tree is `3778c5c0fcd6e3780e7aeaa37de6060d3d666d3b`, exactly matching the local
+  implementation commit `aa5cb70977850935e27c794599a67e55baa2e76d` used for clean-checkout
+  verification. API-created commit metadata differs; source and evidence bytes do not.
+- [Fresh checkout checks](evidence/clean-checkout-4.3.json): cloned the local Git repository,
+  created a new Python virtual environment, installed all pinned requirements, ran `npm ci`,
+  and passed 43 Python tests, the production build and all six Chromium checks. An additional
+  anonymous clone of the public repository verified the exact published commit/tree.
+- [Publication checks](evidence/publication-4.3.json): public repository HTTP 200; immutable
+  direct MP4 HTTP 200, 619,872 bytes, SHA-256
+  `914ebc9b8ebb1639333630864fd697845bb0a57b4c5a3f56df32b206b536861b`, matching the local
+  fully decoded 45-second video. The instructor does not need repository credentials.
+- [GitHub Actions run 47680687559](https://github.com/ben-randall1/ist402-assignment4-market-desk/actions/runs/47680687559)
+  completed successfully for the published application. Independent Ubuntu dependency
+  installation, Python tests, production build, Chromium installation and browser tests
+  all succeeded. The workflow remains enabled for pushes and pull requests.
+- Final report/evidence follow-up changes are documentation only. Canvas receives only
+  `report.md`; authenticated Canvas screenshots and private course content are not committed.
+  Live model and two-way audio verification remain explicitly unavailable, as chosen by
+  the user. Successful automated checks do not remove that outstanding requirement.

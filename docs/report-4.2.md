@@ -2,7 +2,7 @@
 
 **Project:** Market Desk · IST 402 · November 19, 2026
 **Repository:** [ben-randall1/ist402-assignment4-market-desk](https://github.com/ben-randall1/ist402-assignment4-market-desk)
-**Submitted application commit:** `b5f5c7e` (Part 4.2 application version).
+**Submitted application commit:** [`40579e242783010bdc13d2ee3e6db540f0dd24c1`](https://github.com/ben-randall1/ist402-assignment4-market-desk/commit/40579e242783010bdc13d2ee3e6db540f0dd24c1) (Part 4.2 application tree; published cumulatively on December 6, 2026).
 **Video:** [45-second Part 4.2 demonstration](https://github.com/ben-randall1/ist402-assignment4-market-desk/blob/main/docs/evidence/demo-4.2.mp4) · [direct MP4](https://raw.githubusercontent.com/ben-randall1/ist402-assignment4-market-desk/main/docs/evidence/demo-4.2.mp4).
 
 ## Completed work
